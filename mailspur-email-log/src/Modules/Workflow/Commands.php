@@ -70,9 +70,14 @@ final class Commands {
 	public static function date( string $value ): string {
 		$value = trim( $value );
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
-			return $value;
+			$parts = array_map( 'intval', explode( '-', $value ) );
+			if ( checkdate( $parts[1], $parts[2], $parts[0] ) ) {
+				return $value;
+			}
+			$time = false;
+		} else {
+			$time = strtotime( $value );
 		}
-		$time = strtotime( $value );
 		if ( false === $time || '' === $value ) {
 			throw new InvalidArgumentException( sprintf( 'Invalid date "%s". Use YYYY-MM-DD or e.g. "30 days ago".', esc_html( $value ) ) );
 		}
