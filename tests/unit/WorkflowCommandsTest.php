@@ -81,6 +81,14 @@ final class WorkflowCommandsTest extends TestCase {
 		$this->assertSame( gmdate( 'Y-m-d', strtotime( '-3 days' ) ), Commands::date( '3 days ago' ) );
 	}
 
+	public function test_purge_rejects_impossible_calendar_dates(): void {
+		$filters = Commands::purge_filters( array( 'before' => '2024-02-29' ) );
+		$this->assertSame( '2024-02-28', $filters['before'] );
+
+		$this->expectException( InvalidArgumentException::class );
+		Commands::purge_filters( array( 'before' => '2026-02-31' ) );
+	}
+
 	public function test_invalid_options_are_rejected(): void {
 		foreach ( array( array( 'status' => 'gone' ), array( 'content' => 'pdf' ), array( 'since' => 'not a date at all' ) ) as $assoc ) {
 			try {
